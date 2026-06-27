@@ -32,23 +32,39 @@ Thumbs.db
 
 # Outils internes
 .qwen/
+.kilo/
 
 # Données runtime (générées par le robot)
 data/results.json
 data/photos/
 data/audio/
+data/doctor/
 
 # Backups
 backups/
+
+# Config runtime (secrets, users)
+config/.secret_key
+config/users.json
 
 # ML Pipeline artifacts (regenerated at each training run)
 src/ml/02_models/*.pkl
 src/ml/02_models/best/*.pkl
 src/ml/02_models/best/*.txt
-src/ml/03_training/metriques.txt
-src/ml/03_training/splits/
-src/ml/03_training/statistiques_descriptives.txt
-src/ml/03_training/rapport_eda.md
-src/ml/04_figures/*.png
+src/ml/03_training/
+src/ml/04_figures/
+src/ml/05_recommendation/
 src/ml/01_databases/dataset_preprocessed.csv
 src/ml/01_databases/splits/
+src/ml/01_databases/*.csv
+src/ml/features.py
+*.pkl
+
+# Rapports générés
+rapport.tex
+
+# Robotique (exemples PiCar, plus utilisés)
+robotique/
+
+# Anciens fichiers ML (archivés)
+Base_Cultures_Filtree.xlsx
