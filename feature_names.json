@@ -1,0 +1,1 @@
+{"classification": ["N", "P", "K", "temperature", "humidite", "pH", "precipitation", "ratio_N_P", "ratio_N_K", "ratio_P_K", "score_NPK_balance", "EC_approx", "pH_times_EC"], "regression": ["pH", "temperature", "humidite"]}

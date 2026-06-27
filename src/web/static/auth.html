@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 AgroScan — Connexion</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e4720 0%, #1a3a1a 50%, #4d6f50 60%);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.60) 100%);
+            z-index: 0;
+        }
+
+        .auth-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .logo-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 32px;
+            background: rgba(255,255,255,0.10);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 14px 20px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .logo-bar .logo-agro {
+            height: 38px;
+            width: auto;
+        }
+        .logo-bar .logo-ecole {
+            height: 40px;
+            width: auto;
+            border-radius: 8px;
+        }
+        .logo-bar .divider {
+            width: 1px;
+            height: 32px;
+            background: rgba(255,255,255,0.20);
+        }
+
+        .auth-card {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 32px 28px;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        .auth-card h2 {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a3a1a;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2a4a2a;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #d8e0d8;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #fafdfa;
+            transition: all 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #2d7a2d;
+            box-shadow: 0 0 0 3px rgba(45,122,45,0.15);
+        }
+        .form-group.hidden {
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            background: #1f5e1f;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #154515;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(31,94,31,0.3);
+        }
+        .btn-primary:disabled {
+            background: #8ab88a;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-danger {
+            background: #b33;
+            color: #fff;
+        }
+        .btn-danger:hover { background: #922; }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #3a5a3a;
+        }
+        .toggle-link a {
+            color: #1f5e1f;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .toggle-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-msg {
+            color: #c00;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: #1a3a1a;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+
+        <div class="logo-bar">
+            <img src="img/logo_agro_scan+nom.jpeg" alt="AgroScan" class="logo-agro">
+            <div class="divider"></div>
+            <img src="img/logo_ecole.jpeg" alt="École" class="logo-ecole">
+        </div>
+
+        <div class="auth-card">
+
+            <div id="login-section">
+                <h2 id="auth-title">🔐 Connexion</h2>
+                <form id="auth-form">
+                    <div class="form-group">
+                        <label for="username">Identifiant</label>
+                        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="form-group hidden" id="name-group">
+                        <label for="fullname">Nom complet</label>
+                        <input type="text" id="fullname" name="fullname" autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" id="password" name="password" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="auth-btn">Se connecter</button>
+                </form>
+                <div class="error-msg" id="auth-error"></div>
+                <div class="toggle-link">
+                    <span id="toggle-text">Pas de compte ?</span>
+                    <a href="#" id="auth-toggle">Créer un compte</a>
+                </div>
+            </div>
+
+            <div id="session-section" class="hidden">
+                <div class="user-info">
+                    ✅ Connecté en tant que <strong id="user-name"></strong>
+                </div>
+                <button id="logout-btn" class="btn btn-danger">Se déconnecter</button>
+                <div class="error-msg" id="logout-error"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const loginSection   = document.getElementById('login-section');
+            const sessionSection = document.getElementById('session-section');
+            const authForm       = document.getElementById('auth-form');
+            const authBtn        = document.getElementById('auth-btn');
+            const authTitle      = document.getElementById('auth-title');
+            const authError      = document.getElementById('auth-error');
+            const toggleLink     = document.getElementById('auth-toggle');
+            const toggleText     = document.getElementById('toggle-text');
+            const nameGroup      = document.getElementById('name-group');
+            const usernameInput  = document.getElementById('username');
+            const passwordInput  = document.getElementById('password');
+            const fullnameInput  = document.getElementById('fullname');
+            const userNameEl     = document.getElementById('user-name');
+            const logoutBtn      = document.getElementById('logout-btn');
+            const logoutError    = document.getElementById('logout-error');
+
+            let isRegister = false;
+
+            function setMode(register) {
+                isRegister = register;
+                if (register) {
+                    authTitle.textContent = '📝 Créer un compte';
+                    authBtn.textContent   = "S'inscrire";
+                    toggleText.textContent = 'Déjà un compte ?';
+                    toggleLink.textContent = 'Se connecter';
+                    nameGroup.classList.remove('hidden');
+                    fullnameInput.required = true;
+                } else {
+                    authTitle.textContent = '🔐 Connexion';
+                    authBtn.textContent   = 'Se connecter';
+                    toggleText.textContent = 'Pas de compte ?';
+                    toggleLink.textContent = 'Créer un compte';
+                    nameGroup.classList.add('hidden');
+                    fullnameInput.required = false;
+                }
+                authError.style.display = 'none';
+            }
+
+            toggleLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                setMode(!isRegister);
+            });
+
+            async function checkSession() {
+                // Si on vient d'être déconnecté (paramètre ?logout), on saute la vérif
+                if (window.location.search.includes('logout')) {
+                    showLogin();
+                    return;
+                }
+                try {
+                    const resp = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        showSession(data.name || data.user || data.username);
+                    } else {
+                        showLogin();
+                    }
+                } catch {
+                    showLogin();
+                }
+            }
+
+            function showSession(name) {
+                // Rediriger vers le dashboard après connexion
+                window.location.href = '/';
+            }
+
+            function showLogin() {
+                loginSection.classList.remove('hidden');
+                sessionSection.classList.add('hidden');
+                authError.style.display = 'none';
+                usernameInput.value = '';
+                passwordInput.value = '';
+                fullnameInput.value = '';
+                usernameInput.focus();
+            }
+
+            authForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                authError.style.display = 'none';
+
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+                const fullname = fullnameInput.value.trim() || username;
+
+                if (!username || !password) {
+                    authError.textContent = 'Identifiant et mot de passe requis.';
+                    authError.style.display = 'block';
+                    return;
+                }
+
+                const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
+                authBtn.disabled = true;
+                authBtn.textContent = isRegister ? 'Inscription...' : 'Connexion...';
+
+                try {
+                    const body = isRegister
+                        ? { username, password, name: fullname }
+                        : { username, password };
+
+                    const resp = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body),
+                        credentials: 'same-origin',
+                    });
+                    const data = await resp.json();
+
+                    if (!resp.ok) {
+                        authError.textContent = data.error || 'Erreur';
+                        authError.style.display = 'block';
+                        authBtn.disabled = false;
+                        authBtn.textContent = isRegister ? "S'inscrire" : 'Se connecter';
+                        return;
+                    }
+                    showSession(data.name || data.user || data.username);
+                } catch {
+                    authError.textContent = 'Erreur réseau. Vérifiez votre connexion.';
+                    authError.style.display = 'block';
+                    authBtn.disabled = false;
+                    authBtn.textContent = isRegister ? "S'inscrire" : 'Se connecter';
+                }
+            });
+
+            logoutBtn.addEventListener('click', async function() {
+                try {
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                    });
+                } catch {}
+                setMode(false);
+                showLogin();
+            });
+
+            checkSession();
+        })();
+    </script>
+</body>
+</html>
