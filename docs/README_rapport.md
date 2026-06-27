@@ -1,86 +1,153 @@
-# Robot Agricole Intelligent - Projet
+# Robot Agricole Intelligent — Projet
 
 ## Description
-Systeme de recommandation de cultures agricoles base sur 4 mesures de sol (EC, pH, humidite, temperature) mesurees par un robot. Estimation de N, P, K via formules pedotransfert, puis classement des cultures adaptees avec SHAP.
 
-## Etat actuel (2026-06-18)
+Robot agricole autonome 2WD avec bras articulé, capteur sol, caméra et IA embarquée. Pipeline complet : déplacement → prélèvement sol → photo → analyse VLM → estimation NPK (ML) → classement 41 cultures → synthèse vocale → dashboard web.
+
+---
+
+## Architecture
+
+```
+src/
+├── main.py              ← Orchestrateur (plan → mission → VLM → reco → TTS)
+├── planner.py           ← Plan de déplacement (map.json + calibration.json)
+├── executor.py          ← Mouvement 2WD + servo direction (PCA9685 CH0, CH12–15)
+├── arm.py               ← Bras robotique 4 servos (PCA9685 CH1–CH4) + sonde sol
+├── sensor_arduino.py    ← Capteur sol via Arduino série (pH, EC, T°, humidité)
+├── camera.py            ← Capture photo (Picamera2)
+├── camera_video.py      ← Enregistrement vidéo H264 (V4L2)
+├── image_processor.py   ← Traitement asynchrone images (file d'attente)
+├── vlm_analyzer.py      ← Analyse IA des photos (Gemini → Groq fallback)
+├── reco_engine.py       ← Pipeline ML : NPK → classement 41 cultures → impact
+├── tts_engine.py        ← Synthèse vocale (gTTS + espeak-ng, 22 langues)
+├── data_logger.py       ← Agrégation données mission → JSON
+├── config_loader.py     ← Configuration partagée
+├── advisor.py           ← Chat conseil personnalisé (Groq Llama 3.1 8B)
+├── web/                 ← Dashboard SPA Flask
+│   ├── app.py           ← Application Flask (893 lignes, 8 blueprints)
+│   ├── auth.py          ← Authentification (session, users.json)
+│   ├── api_chat.py      ← Chat IA + conseil personnalisé
+│   ├── api_data.py      ← Export JSON/CSV/ZIP/SQLite/Email
+│   ├── api_doctor.py    ← Diagnostic + auto-healing
+│   ├── api_mission.py   ← Configuration, lancement, statut mission
+│   ├── api_ml.py        ← Modèles ML, métriques, figures, prédiction
+│   ├── api_reco.py      ← Recommandations complètes + analyse interactive
+│   ├── api_tts.py       ← Synthèse vocale
+│   └── static/          ← SPA client-side (index.html, app.js, style.css, chat.js)
+├── doctor/              ← Robot Doctor (diagnostic + auto-healing)
+│   ├── engine.py        ← 12 checks → Qwen → heal → rapport
+│   ├── checks.py        ← 12 tests hardware/software
+│   ├── healer.py        ← Correctifs automatiques
+│   ├── prompts.py       ← Prompts LLM
+│   └── state.py         ← Capture état système
+└── ml/                  ← Pipeline ML
+    ├── 01_databases/    ← base_reference_agricole.json (41 cultures)
+    ├── 02_models/best/  ← 11 modèles .pkl (RF regresseurs N/P/K + classifieur)
+    ├── 03_training/     ← Scripts d'entraînement + métriques
+    ├── 04_figures/      ← Visualisations (pairplot, heatmap, boxplots)
+    └── 05_recommendation/ ← Algorithme de classement
+
+config/         ← map.json, calibration.json, users.json, email_config.json
+data/           ← photos, results.json, audio/, doctor/
+tests/          ← 18 fichiers de test (unitaire + intégration hardware)
+docs/           ← Documentation
+```
+
+---
+
+## État actuel (2026-06-27)
 
 ### ✓ Fait
-- [x] Base de reference agricole : **41 cultures** (16 africaines + 25 mondiales)
-- [x] Formules pedotransfert sophistiquees (Mirzakhaninafchi R²=0.99, Koumanov R²=0.78, Mazur r=0.8)
-- [x] Dashboard Streamlit 4 pages avec SHAP integre dans Recommandation
-- [x] Classifieur simplifie 6 features (N,P,K,pH,T,humidite) — RF 100% accuracy
-- [x] SHAP waterfall plot dans la page Recommandation pour expliquer la prediction
-- [x] Modeles ML entrainés : Random Forest + XGBoost (classifieurs et regresseurs NPK)
-- [x] Pipeline ML complet (EDA, preprocessing, entrainement, XAI)
+
+- **Robot** : mouvement 2WD (arc-turn), servo direction, bras 4 axes, sonde sol, caméra
+- **Capteur sol** : pH, EC, température, humidité via Arduino + RS485/Modbus
+- **Pipeline ML** : Random Forest regresseurs N/P/K (pH, T°, humidité → NPK) + classifieur culture
+- **Base référence** : 41 cultures (16 africaines + 25 mondiales) avec plages optimales
+- **Analyse VLM** : photos sol → type, texture, humidité, anomalies (Gemini → Groq)
+- **Synthèse vocale** : 22 langues (gTTS + espeak-ng + piper)
+- **Dashboard web** : SPA Flask avec 8 pages (Dashboard, Reco, Données, Analyse, Base Ref., ML, Doctor, Mission)
+- **Chat IA** : Groq Llama 3.1 8B avec contexte mission + conseil personnalisé
+- **Export** : JSON, CSV, ZIP, SQLite, Email (SMTP)
+- **Doctor** : 12 checks hardware/software, auto-healing, rapports Markdown
+- **Authentification** : sessions Flask, users.json, scrypt
+- **Tests** : 18 fichiers (reco, caméra, capteur, TTS, VLM, calibration, etc.)
 
 ### 🔄 En cours
-- [ ] Deploiement ngrok pour acces mobile
-- [ ] Capteur NPK direct (RS485 Modbus) pour validation croisee
-- [ ] Integration temps reel Bluetooth/ESP32
 
-### 📅 A faire
-- [ ] Calibration terrain : comparer estimations avec analyses labo reelles
-- [ ] Modele Dattatreya 2025 (R²>0.995) avec EC, pH, T, humidite -> N, P, K
-- [ ] Schema electronique ESP32 + capteurs 7-en-1
-- [ ] Code embarque pour le robot
-- [ ] Export PDF des recommandations
-- [ ] Capteur NPK direct (RS485 Modbus) pour validation croisee
-- [ ] Integration temps reel Bluetooth/ESP32
+- Déploiement ngrok pour accès mobile
+- Capteur NPK direct (RS485 Modbus) pour validation croisée
+- Intégration temps réel Bluetooth/ESP32
 
-## Structure des fichiers
+### 📅 À faire
+
+- Calibration terrain : comparer estimations ML avec analyses labo réelles
+- Schéma électronique ESP32 + capteurs 7-en-1
+- Code embarqué pour le robot
+- Export PDF des recommandations
+
+---
+
+## Pipeline mission
 
 ```
-/home/coulibaly/Bureau/rapport/
-├── README.md                          <- Ce fichier
-├── dashboard.py                       <- Dashboard Streamlit
-├── base_reference_agricole.json       <- Base 41 cultures
-├── dataset_preprocessed.csv           <- Dataset normalise
-├── plan_pipeline_ML.md                <- Plan du pipeline
-├── synthese_phase1_sources_agricoles.md  <- Sources FAO/ECOCROP
-├── recherche_conversion_EC_pH_hum_T_NPK.md  <- Formules pedotransfert
-├── eda_preprocessing.py               <- EDA + preprocessing
-├── train_rapide.py                    <- Entrainement modeles
-├── xai_simple.py                      <- Explicabilite (SHAP, arbre)
-├── recommendation_ranking.py          <- Classement cultures
-├── metriques.txt                      <- Metriques modeles
-├── modeles/                           <- Modeles .pkl
-│   ├── random_forest.pkl
-│   ├── xgboost.pkl
-│   ├── scaler.pkl / scaler_npk.pkl / scaler_classification.pkl
-│   ├── label_encoder.pkl / label_encoder_culture.pkl
-│   └── regressor_N.pkl / regressor_P.pkl / regressor_K.pkl
-└── figures/                           <- Graphiques generes
-    ├── confusion_matrix.png
-    ├── feature_importance.png
-    ├── decision_tree.png
-    └── regression_N.png / P.png / K.png
+1. Planner    → Génère plan (rotate → forward → action)
+2. Executor   → Exécute mouvement (arc-turn, marche avant)
+3. Arm        → Descend sonde → lit capteur → remonte sonde
+4. Camera     → Prend 3 photos
+5. VLM        → Analyse photo sol (Gemini/Groq)
+6. Reco       → RF regresseurs NPK → classement 41 cultures → impact
+7. TTS        → Synthèse vocale résumé
+8. Logger     → Sauvegarde results.json
 ```
 
-## Mesures Robot -> Estimation NPK
+---
 
-| Mesure robot | Unite | -> | Parametre estime | Formule | Source | R² |
-|---|---|---|---|---|---|---|
-| EC | dS/m | -> | N (mg/kg) | N = 84.801×EC² - 10.059×EC | Koumanov 2001 | 0.78 |
-| pH | - | -> | P (mg/kg) | Optimum pH 6.0-7.0, decroissance lineaire | MSU Extension | qualitatif |
-| EC | dS/m | -> | K (mg/kg) | K = 15 + 80×EC | Mazur 2022 | r=0.8 |
+## Mesures → Estimation NPK
 
-Conversion : P2O5 = P×2.29, K2O = K×1.205 (formes engrais standard)
+| Entrée ML | Unité | Modèle | Sortie |
+|-----------|-------|--------|--------|
+| pH | — | Random Forest Regressor | N (kg/ha) |
+| Température | °C | Random Forest Regressor | P (mg/kg) |
+| Humidité | % | Random Forest Regressor | K (mg/kg) |
+
+Conversion : P₂O₅ = P × 2.29, K₂O = K × 1.205 (formes engrais standard)
+
+---
 
 ## Utilisation
 
 ```bash
-# Lancer le dashboard
-streamlit run /home/coulibaly/Bureau/rapport/dashboard.py
+# Lancer le dashboard web
+python src/web/app.py
 
-# Re-entrainer les modeles
-python3 /home/coulibaly/Bureau/rapport/train_rapide.py
+# Lancer une mission complète (avec robot)
+python src/main.py
+
+# Lancer les tests
+pytest tests/ -v
+
+# Test spécifique
+pytest tests/test_reco_engine.py -v
 ```
 
-## References cles
+---
 
-1. Dattatreya et al. 2025 - Embedded ML NPK - Microsys Tech, DOI: 10.1007/s00542-025-05947-5
-2. Mirzakhaninafchi et al. 2022 - EC-N models - Sensors 22:6728, DOI: 10.3390/s22186728
-3. Koumanov et al. 2001 - Nitrate-N/EC - ICID Conf, ResearchGate: 260157743
-4. Hengl et al. 2021 - African soil properties - Sci Rep 11:6130
-5. Mazur et al. 2022 - EC vs K - Agriculture MDPI, DOI: 10.3390/agriculture12060883
+## Hardware
+
+| Composant | Référence | Interface |
+|-----------|-----------|-----------|
+| Contrôleur moteurs | PCA9685 (adr. 0x5f) | I2C |
+| Moteurs arrière | 2WD pont en H (CH12–CH15) | PWM 50 Hz |
+| Servo direction | CH0 | PWM 50 Hz |
+| Bras (base/épaule/coude/sonde) | CH1–CH4 | PWM 50 Hz |
+| Capteur sol | Arduino Uno + MAX485 | USB série (/dev/ttyACM0) |
+| Caméra | Picamera2 / V4L2 | CSI / USB |
+| Plateforme | Raspberry Pi | — |
+
+---
+
+## Références clés
+
+1. Dattatreya et al. 2025 — Embedded ML NPK — Microsys Tech, DOI: 10.1007/s00542-025-05947-5
+2. Hengl et al. 2021 — African soil properties at 30m — Sci Rep 11:6130
